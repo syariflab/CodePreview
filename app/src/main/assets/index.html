@@ -2,68 +2,84 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f1a">
 <title>CodePreview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
 <style>
-:root{color-scheme:dark;--bg:#0a0b11;--panel:#171923;--line:#292d40}
+:root{color-scheme:dark;--page:#0d0f1a;--panel:#1a1b26;--bar:#16161e;--border:#2a2e45;--text:#c0caf5;--muted:#9aa5ce;--blue:#7aa2f7;--purple:#bb9af7}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#e9eafa;font-family:Roboto,Arial,sans-serif}
-body{padding:12px 12px 10px;display:flex;flex-direction:column;gap:12px}
-.preview-card,.code-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);min-height:0;box-shadow:0 8px 24px #0005}
-.preview-card{flex:0 0 52%;display:flex;flex-direction:column}
-.panel-head{height:48px;flex-shrink:0;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);gap:11px;background:#171923}
-.traffic{display:flex;gap:8px;align-items:center}
-.dot{width:12px;height:12px;border-radius:50%}
-.red{background:#ff5d5d}.yellow{background:#ffbd3f}.green{background:#27c65a}
-.preview-title{font-weight:650;font-size:14px;color:#aeb4d4;margin-left:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status{margin-left:auto;font-size:11px;color:#a5d58d;font-weight:650;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#78b84c;box-shadow:0 0 8px #78b84c66}
-.action{border:1px solid #39405a;border-radius:9px;background:#24283a;color:#e4e8ff;padding:8px 10px;font-size:11px;font-weight:650;white-space:nowrap}
-#previewFrame{width:100%;height:100%;border:0;background:#fff;flex:1}
-.empty-preview{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#737b9d;text-align:center;padding:24px}
-.empty-preview strong{font-size:15px;color:#c5c9e0}
-.empty-preview span{font-size:12px;line-height:1.6;max-width:230px}
-.code-card{flex:1;display:flex;flex-direction:column}
-.code-head{height:45px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);font:600 13px ui-monospace,Consolas,monospace;color:#c3c8e8;gap:10px;min-width:0}
-#fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.code-label{margin-left:auto;color:#777f9f;font:600 10px Roboto,Arial,sans-serif;letter-spacing:.08em}
-.editor-wrap{flex:1;min-height:0;overflow:hidden}
-.CodeMirror{height:100%;font:13px/1.7 ui-monospace,Consolas,monospace;background:#191b28;color:#d7d9ec}
-.CodeMirror-gutters{background:#191b28;border-right:1px solid #292d40}
-.CodeMirror-linenumber{color:#646b8c;padding:0 10px 0 5px}
-.CodeMirror-selected{background:#343951!important}
-.CodeMirror-scroll{padding-bottom:18px}
-.CodeMirror pre{padding-left:8px}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;background:radial-gradient(120% 60% at 50% 0%,#1b2140 0%,#0d0f1a 60%);color:var(--text);font-family:Inter,Arial,sans-serif}
+.window{min-height:0;overflow:hidden;border:1px solid #2a2e45;border-radius:12px;background:#1a1b26;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.preview-window{flex:0 0 auto;display:flex;flex-direction:column}
+.window-bar{height:37px;flex:0 0 37px;display:flex;align-items:center;padding:8px 12px;background:#16161e;border-bottom:1px solid #2a2e45}
+.traffic{display:flex;align-items:center;gap:6px}
+.traffic span{display:block;width:10px;height:10px;border-radius:50%}
+.traffic .red{background:#ff5f57}.traffic .yellow{background:#febc2e}.traffic .green{background:#28c840}
+.window-title{margin-left:8px;font-size:12px;font-weight:500;color:#9aa5ce}
+.running{margin-left:auto;display:flex;align-items:center;gap:6px;color:#9ece6a;font-size:11px;font-weight:700}
+.running:before{content:"";width:6px;height:6px;border-radius:50%;background:#9ece6a;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.scene{position:relative;width:100%;aspect-ratio:1672/941;overflow:hidden;background:#151827}
+#previewFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.empty-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#9aa5ce;font-size:12px;line-height:1.6;background:radial-gradient(ellipse at center,#252c49 0%,#151827 70%)}
+.empty-scene[hidden]{display:none}
+.code-window{flex:1 1 0;display:flex;flex-direction:column}
+.tab-bar{height:34px;flex:0 0 34px;display:flex;align-items:stretch;background:#16161e;border-bottom:1px solid #2a2e45}
+.file-tab{display:flex;align-items:center;padding:6px 14px;border-top:2px solid #7aa2f7;background:#1a1b26;color:#c0caf5;font:600 12px 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.code-area{position:relative;flex:1;min-height:0;overflow:hidden;background:#1a1b26}
+#code{height:100%;width:100%}
+.CodeMirror{height:100%;background:#1a1b26;color:#c0caf5;font:400 13px/1.7 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+.CodeMirror-scroll{overflow:scroll!important;scrollbar-width:none;padding-bottom:40vh;min-height:100%}
+.CodeMirror-scroll::-webkit-scrollbar{display:none}
+.CodeMirror-sizer{min-width:100%!important}
+.CodeMirror-gutters{width:calc(3em + 14px);background:#1a1b26;border-right:1px solid #2a2e45}
+.CodeMirror-linenumbers{width:3em}
+.CodeMirror-linenumber{width:3em!important;padding:0 10px 0 0;margin-right:14px;text-align:right;color:#565f89}
+.CodeMirror-lines{padding:0}
+.CodeMirror pre{padding:0 12px 0 0;line-height:1.7}
 .CodeMirror-cursor{display:none!important}
-.code-placeholder{height:100%;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#717895;font-size:12px;line-height:1.7}
-@media(max-height:600px){body{gap:8px;padding:8px}.preview-card{flex-basis:48%}.panel-head,.code-head{height:38px}.CodeMirror{font-size:11px}}
+.CodeMirror-selected{background:#292e42!important}
+.CodeMirror-activeline-background,.active-code-line{background:#292e42}
+.cm-comment{color:#565f89!important;font-style:italic}
+.cm-tag{color:#f7768e!important}
+.cm-attribute{color:#e0af68!important}
+.cm-string,.cm-string-2{color:#9ece6a!important}
+.cm-property{color:#7dcfff!important}
+.cm-number,.cm-atom{color:#ff9e64!important}
+.cm-qualifier,.cm-def,.cm-variable-3{color:#bb9af7!important}
+.cm-builtin,.cm-keyword{color:#7aa2f7!important}
+.cm-bracket,.cm-meta{color:#89ddff!important}
+.cm-variable,.cm-variable-2{color:#c0caf5!important}
+.code-badge{position:absolute;right:10px;bottom:10px;z-index:5;pointer-events:none;padding:4px 10px;border:1px solid #2a2e45;border-radius:12px;background:rgba(22,22,30,.9);color:#9aa5ce;font:500 11px Inter,Arial,sans-serif}
+.progress-track{height:3px;flex:0 0 3px;background:#2a2e45}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#7aa2f7,#bb9af7);will-change:width}
+@media(prefers-reduced-motion:reduce){.running:before{animation:none;opacity:1}*,*::before,*::after{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<section class="preview-card">
-  <header class="panel-head">
-    <div class="traffic"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
-    <span class="preview-title" id="projectName">CodePreview</span>
-    <span class="status" id="runStatus">Menunggu folder</span>
-    <button class="action" id="chooseFolder">Pilih Folder</button>
+<section class="window preview-window" aria-label="Pratinjau">
+  <header class="window-bar" id="previewBar">
+    <div class="traffic" aria-hidden="true"><span class="red"></span><span class="yellow"></span><span class="green"></span></div>
+    <span class="window-title">Pratinjau</span>
+    <span class="running" id="runStatus">Berjalan</span>
   </header>
-  <div id="emptyPreview" class="empty-preview">
-    <strong>Belum ada proyek</strong>
-    <span>Pilih folder website yang berisi index.html untuk mulai melihat hasilnya.</span>
+  <div class="scene" id="scene">
+    <div class="empty-scene" id="emptyScene">Pilih folder proyek untuk menampilkan pratinjau website.</div>
+    <iframe id="previewFrame" title="Pratinjau website" sandbox="allow-scripts allow-forms allow-modals" hidden></iframe>
   </div>
-  <iframe id="previewFrame" title="Pratinjau website" sandbox="allow-scripts allow-forms allow-modals" hidden></iframe>
 </section>
-<section class="code-card">
-  <header class="code-head">
-    <span id="fileName">index.html</span>
-    <span class="code-label">SOURCE PREVIEW</span>
-  </header>
-  <div class="editor-wrap">
+<section class="window code-window" aria-label="Editor kode">
+  <div class="tab-bar"><div class="file-tab" id="fileName">nobita-depan-rumah.html</div></div>
+  <div class="code-area" id="codeArea">
     <textarea id="code"></textarea>
-    <div id="codePlaceholder" class="code-placeholder">Baris kode dari index.html akan ditampilkan di sini.</div>
+    <div class="code-badge" id="scrollBadge">Ketuk untuk jeda</div>
   </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
@@ -71,90 +87,118 @@ body{padding:12px 12px 10px;display:flex;flex-direction:column;gap:12px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
 <script>
-const editor = CodeMirror.fromTextArea(document.getElementById('code'), {
-  mode:'htmlmixed', theme:'material-darker', lineNumbers:true,
-  readOnly:true, lineWrapping:false, tabSize:2, indentUnit:2,
-  viewportMargin:30
+const editor=CodeMirror.fromTextArea(document.getElementById('code'),{
+  mode:'htmlmixed',lineNumbers:true,readOnly:true,lineWrapping:false,
+  tabSize:2,indentUnit:2,viewportMargin:Infinity
 });
-editor.getWrapperElement().style.display='none';
-
 const frame=document.getElementById('previewFrame');
-const emptyPreview=document.getElementById('emptyPreview');
-const codePlaceholder=document.getElementById('codePlaceholder');
-const status=document.getElementById('runStatus');
-let autoScrollTimer=null;
-let autoScrollEnabled=true;
+const emptyScene=document.getElementById('emptyScene');
+const runStatus=document.getElementById('runStatus');
+const badge=document.getElementById('scrollBadge');
+const progress=document.getElementById('progressFill');
+const codeArea=document.getElementById('codeArea');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let rafId=0,lastTime=0,phase='initial-wait',phaseStarted=0,paused=reducedMotion.matches;
+let activeLine=-1;
+const SPEED=38;
 
-function showError(message){
-  status.textContent='Tidak tersedia';
-  emptyPreview.hidden=false;
-  frame.hidden=true;
-  emptyPreview.innerHTML='<strong>Proyek tidak dapat dibuka</strong><span></span>';
-  emptyPreview.querySelector('span').textContent=message;
+function setActiveLine(){
+  const scroller=editor.getScrollerElement();
+  const lineHeight=editor.defaultTextHeight();
+  const target=Math.max(0,Math.floor((scroller.scrollTop+scroller.clientHeight*.4)/lineHeight));
+  const next=Math.min(editor.lineCount()-1,target);
+  if(next===activeLine)return;
+  if(activeLine>=0)editor.removeLineClass(activeLine,'background','active-code-line');
+  activeLine=next;
+  if(activeLine>=0)editor.addLineClass(activeLine,'background','active-code-line');
 }
-
-function startAutoScroll(){
-  stopAutoScroll();
-  if(!autoScrollEnabled) return;
-  autoScrollTimer=setInterval(()=>{
-    const scroller=editor.getScrollerElement();
-    const max=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
-    if(max<=0) return;
-    if(scroller.scrollTop>=max-1) scroller.scrollTop=0;
-    else scroller.scrollTop+=0.35;
-  },35);
+function updateProgress(){
+  const s=editor.getScrollerElement();
+  const max=Math.max(0,s.scrollHeight-s.clientHeight);
+  progress.style.width=(max?Math.min(100,s.scrollTop/max*100):0)+'%';
+  setActiveLine();
 }
-
-function stopAutoScroll(){
-  if(autoScrollTimer!==null) clearInterval(autoScrollTimer);
-  autoScrollTimer=null;
+function bottomTarget(){
+  const s=editor.getScrollerElement();
+  return Math.max(0,s.scrollHeight-s.clientHeight-s.clientHeight*.1);
 }
-
+function frameLoop(now){
+  rafId=0;
+  if(paused||reducedMotion.matches)return;
+  if(!lastTime)lastTime=now;
+  const dt=Math.min((now-lastTime)/1000,.05);
+  lastTime=now;
+  if(phase==='initial-wait'||phase==='top-wait'){
+    if(now-phaseStarted>=1200){phase='scrolling';lastTime=now}
+  }else if(phase==='scrolling'){
+    const s=editor.getScrollerElement();
+    const target=bottomTarget();
+    s.scrollTop=Math.min(target,s.scrollTop+SPEED*dt);
+    if(s.scrollTop>=target-0.5){phase='bottom-wait';phaseStarted=now}
+    updateProgress();
+  }else if(phase==='bottom-wait'&&now-phaseStarted>=2000){
+    editor.getScrollerElement().scrollTop=0;
+    updateProgress();
+    phase='top-wait';phaseStarted=now;
+  }
+  rafId=requestAnimationFrame(frameLoop);
+}
+function startScroll(){
+  if(paused||reducedMotion.matches)return;
+  cancelAnimationFrame(rafId);rafId=0;lastTime=0;
+  if(phase==='stopped') {phase='top-wait';phaseStarted=performance.now()}
+  rafId=requestAnimationFrame(frameLoop);
+}
+function pauseScroll(){
+  paused=true;cancelAnimationFrame(rafId);rafId=0;lastTime=0;
+  badge.textContent='Ketuk untuk lanjut';
+}
+function resumeScroll(){
+  paused=false;badge.textContent='Ketuk untuk jeda';
+  startScroll();
+}
 function preparePreviewDocument(source){
   const base='<base href="https://codepreview.local/project/">';
-  if(/<head[^>]*>/i.test(source)){
-    return source.replace(/<head([^>]*)>/i, '<head$1>'+base);
-  }
-  if(/<html[^>]*>/i.test(source)){
-    return source.replace(/<html([^>]*)>/i, '<html$1><head>'+base+'</head>');
-  }
-  return '<!doctype html><html><head>'+base+'</head><body>'+source+'</body></html>';
+  const reduce='<style>@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style>';
+  if(/<head[^>]*>/i.test(source))return source.replace(/<head([^>]*)>/i,'<head$1>'+base+reduce);
+  if(/<html[^>]*>/i.test(source))return source.replace(/<html([^>]*)>/i,'<html$1><head>'+base+reduce+'</head>');
+  return '<!doctype html><html><head>'+base+reduce+'</head><body>'+source+'</body></html>';
 }
-
+function showError(message){
+  runStatus.textContent='Tidak tersedia';
+  frame.hidden=true;emptyScene.hidden=false;
+  emptyScene.textContent=message;
+  editor.setValue('');editor.refresh();updateProgress();
+  phase='stopped';pauseScroll();
+}
 function onProjectOpened(project){
-  if(!project || !project.ok){
-    showError(project && project.error ? project.error : 'Folder proyek gagal dibaca.');
-    return;
-  }
-  document.getElementById('projectName').textContent=project.folder || 'Project';
-  document.getElementById('fileName').textContent=project.entry || 'index.html';
-  status.textContent='Berjalan';
-  emptyPreview.hidden=true;
-  frame.hidden=false;
-  codePlaceholder.hidden=true;
-  editor.getWrapperElement().style.display='block';
-  editor.setValue(project.html || '');
+  if(!project||!project.ok){showError(project&&project.error?project.error:'Folder proyek gagal dibaca.');return}
+  document.getElementById('fileName').textContent=project.entry||'index.html';
+  runStatus.textContent='Berjalan';
+  emptyScene.hidden=true;frame.hidden=false;
+  editor.setValue(project.html||'');
   editor.setOption('mode','htmlmixed');
   editor.refresh();
-  frame.srcdoc=preparePreviewDocument(project.html || '');
-  startAutoScroll();
+  editor.getScrollerElement().scrollTop=0;
+  activeLine=-1;updateProgress();
+  frame.srcdoc=preparePreviewDocument(project.html||'');
+  phase='initial-wait';phaseStarted=performance.now();
+  if(reducedMotion.matches){paused=true;badge.textContent='Ketuk untuk lanjut'}
+  else{paused=false;badge.textContent='Ketuk untuk jeda';startScroll()}
 }
-
 window.CodePreview={onProjectOpened};
-
-document.getElementById('chooseFolder').addEventListener('click',()=>{
-  status.textContent='Memilih folder';
-  if(window.CodePreviewBridge && CodePreviewBridge.chooseFolder){
-    CodePreviewBridge.chooseFolder();
-  }else{
-    status.textContent='Bridge tidak tersedia';
-  }
+document.getElementById('previewBar').addEventListener('click',()=>{
+  if(window.CodePreviewBridge&&CodePreviewBridge.chooseFolder)CodePreviewBridge.chooseFolder();
 });
-
-editor.getWrapperElement().addEventListener('touchstart',stopAutoScroll,{passive:true});
-editor.getWrapperElement().addEventListener('wheel',stopAutoScroll,{passive:true});
-editor.getWrapperElement().addEventListener('touchend',()=>{if(autoScrollEnabled) setTimeout(startAutoScroll,1800)},{passive:true});
-editor.getWrapperElement().addEventListener('mouseleave',()=>{if(autoScrollEnabled) startAutoScroll()});
+codeArea.addEventListener('click',()=>{
+  if(paused)resumeScroll();else pauseScroll();
+});
+editor.on('scroll',updateProgress);
+editor.on('refresh',updateProgress);
+reducedMotion.addEventListener?.('change',event=>{
+  if(event.matches){pauseScroll();phase='stopped'}
+});
+window.addEventListener('resize',()=>{editor.refresh();updateProgress()});
 </script>
 </body>
 </html>
