@@ -124,7 +124,7 @@ function bottomTarget(){
 }
 function frameLoop(now){
   rafId=0;
-  if(paused||reducedMotion.matches)return;
+  if(paused)return;
   if(!lastTime)lastTime=now;
   const dt=Math.min((now-lastTime)/1000,.05);
   lastTime=now;
