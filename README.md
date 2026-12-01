@@ -1,26 +1,31 @@
 # CodePreview
 
-Android app for a focused coding-content preview screen.
+A lightweight Android app that opens a website project folder and displays its live website preview with a read-only source-code panel.
 
-## Visual direction
+## Current scope
 
-The main screen follows the supplied reference:
-- Live preview panel on top
-- Code editor panel underneath
-- Rounded dark panels and subtle borders
-- Three-dot preview header and running status
-- File name, line numbers, syntax highlighting, and active line
+- Choose a project folder using Android's Storage Access Framework.
+- Load the root `index.html` file.
+- Resolve relative CSS, JavaScript, image, font, and other project assets from the selected folder.
+- Show the rendered page above a read-only, line-numbered HTML source panel.
+- Remember the selected folder permission for the next launch.
+- No code editing and no saving.
 
-## Current implementation
+## Notes
 
-- Native Android shell using Kotlin
-- WebView-hosted single-screen interface
-- CodeMirror HTML/CSS/JavaScript editor
-- Live HTML preview in a sandboxed iframe
-- Starter HTML project shown on launch
+- The project entry point must be `index.html` in the selected folder's root.
+- The source panel uses CodeMirror 5 from CDN, so syntax highlighting currently requires an internet connection.
+- Project files are read only. CodePreview does not modify the selected project.
+- Only project resources under the selected folder are served through the local preview host.
 
 ## Build
 
-GitHub Actions builds a debug APK on pushes to main or by manual dispatch.
+Run:
 
-Note: CodeMirror assets currently load from a CDN, so the first editor load requires internet. Bundling editor assets locally is a follow-up task for offline use.
+```bash
+gradle :app:assembleDebug
+```
+
+APK output:
+
+`app/build/outputs/apk/debug/app-debug.apk`
