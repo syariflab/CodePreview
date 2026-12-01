@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CodePreview</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<style>
+:root{color-scheme:dark;--bg:#0a0b11;--panel:#171923;--line:#292d40}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#e9eafa;font-family:Roboto,Arial,sans-serif}
+body{padding:12px 12px 10px;display:flex;flex-direction:column;gap:12px}
+.preview-card,.editor-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);min-height:0;box-shadow:0 8px 24px #0005}
+.preview-card{flex:0 0 39%;display:flex;flex-direction:column}
+.panel-head{height:48px;flex-shrink:0;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);gap:12px;background:#171923}
+.traffic{display:flex;gap:9px;align-items:center}
+.dot{width:13px;height:13px;border-radius:50%}
+.red{background:#ff5d5d}.yellow{background:#ffbd3f}.green{background:#27c65a}
+.preview-title{font-weight:650;font-size:14px;color:#aeb4d4;margin-left:2px}
+.status{margin-left:auto;font-size:12px;color:#a5d58d;font-weight:650;display:flex;align-items:center;gap:6px}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#78b84c;box-shadow:0 0 8px #78b84c66}
+#previewFrame{width:100%;height:100%;border:0;background:white;flex:1}
+.editor-card{flex:1;display:flex;flex-direction:column}
+.editor-head{height:46px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);font:600 14px ui-monospace,Consolas,monospace;color:#c3c8e8;white-space:nowrap;overflow:hidden}
+.editor-wrap{flex:1;min-height:0;overflow:hidden}
+.CodeMirror{height:100%;font:14px/1.75 ui-monospace,Consolas,monospace;background:#191b28;color:#d7d9ec}
+.CodeMirror-gutters{background:#191b28;border-right:1px solid #292d40}
+.CodeMirror-linenumber{color:#646b8c;padding:0 10px 0 5px}
+.CodeMirror-selected{background:#343951!important}
+.CodeMirror-activeline-background{background:#292e47}
+.CodeMirror-scroll{padding-bottom:18px}
+.CodeMirror pre{padding-left:8px}
+@media(max-height:600px){.preview-card{flex-basis:36%}.panel-head{height:38px}.editor-head{height:38px}.CodeMirror{font-size:12px}}
+</style>
+</head>
+<body>
+<section class="preview-card">
+<header class="panel-head">
+<div class="traffic"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+<span class="preview-title">Pratinjau</span><span class="status" id="runStatus">Berjalan</span>
+</header>
+<iframe id="previewFrame" title="Live preview" sandbox="allow-scripts"></iframe>
+</section>
+<section class="editor-card">
+<header class="editor-head" id="fileName">index.html</header>
+<div class="editor-wrap"><textarea id="code"></textarea></div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script>
+const starter = "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Halaman Pertama</title>\n  <style>\n    * { box-sizing: border-box; }\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f1f5f9; font-family: Arial, sans-serif; }\n    .card { padding: 32px; border-radius: 18px; background: white; text-align: center; box-shadow: 0 12px 35px #17255422; }\n    h1 { color: #2563eb; }\n  </style>\n</head>\n<body>\n  <main class=\"card\">\n    <h1>Halo, dunia!</h1>\n    <p>Ini preview coding pertamaku.</p>\n  </main>\n</body>\n</html>";
+const editor = CodeMirror.fromTextArea(document.getElementById('code'), {
+  mode:'htmlmixed', theme:'material-darker', lineNumbers:true,
+  styleActiveLine:true, lineWrapping:false, tabSize:2, indentUnit:2,
+  viewportMargin:30
+});
+editor.setValue(starter);
+const frame=document.getElementById('previewFrame');
+let timer;
+function runPreview(){
+  const doc=frame.contentDocument;
+  doc.open(); doc.write(editor.getValue()); doc.close();
+  document.getElementById('runStatus').textContent='Berjalan';
+}
+editor.on('change',()=>{
+  clearTimeout(timer);
+  document.getElementById('runStatus').textContent='Memperbarui';
+  timer=setTimeout(runPreview,450);
+});
+runPreview();
+</script>
+</body>
+</html>
