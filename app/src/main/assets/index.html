@@ -11,68 +11,150 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#e9eafa;font-family:Roboto,Arial,sans-serif}
 body{padding:12px 12px 10px;display:flex;flex-direction:column;gap:12px}
-.preview-card,.editor-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);min-height:0;box-shadow:0 8px 24px #0005}
-.preview-card{flex:0 0 39%;display:flex;flex-direction:column}
-.panel-head{height:48px;flex-shrink:0;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);gap:12px;background:#171923}
-.traffic{display:flex;gap:9px;align-items:center}
-.dot{width:13px;height:13px;border-radius:50%}
+.preview-card,.code-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);min-height:0;box-shadow:0 8px 24px #0005}
+.preview-card{flex:0 0 52%;display:flex;flex-direction:column}
+.panel-head{height:48px;flex-shrink:0;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);gap:11px;background:#171923}
+.traffic{display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%}
 .red{background:#ff5d5d}.yellow{background:#ffbd3f}.green{background:#27c65a}
-.preview-title{font-weight:650;font-size:14px;color:#aeb4d4;margin-left:2px}
-.status{margin-left:auto;font-size:12px;color:#a5d58d;font-weight:650;display:flex;align-items:center;gap:6px}
+.preview-title{font-weight:650;font-size:14px;color:#aeb4d4;margin-left:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{margin-left:auto;font-size:11px;color:#a5d58d;font-weight:650;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .status:before{content:"";width:7px;height:7px;border-radius:50%;background:#78b84c;box-shadow:0 0 8px #78b84c66}
-#previewFrame{width:100%;height:100%;border:0;background:white;flex:1}
-.editor-card{flex:1;display:flex;flex-direction:column}
-.editor-head{height:46px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);font:600 14px ui-monospace,Consolas,monospace;color:#c3c8e8;white-space:nowrap;overflow:hidden}
+.action{border:1px solid #39405a;border-radius:9px;background:#24283a;color:#e4e8ff;padding:8px 10px;font-size:11px;font-weight:650;white-space:nowrap}
+#previewFrame{width:100%;height:100%;border:0;background:#fff;flex:1}
+.empty-preview{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#737b9d;text-align:center;padding:24px}
+.empty-preview strong{font-size:15px;color:#c5c9e0}
+.empty-preview span{font-size:12px;line-height:1.6;max-width:230px}
+.code-card{flex:1;display:flex;flex-direction:column}
+.code-head{height:45px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);font:600 13px ui-monospace,Consolas,monospace;color:#c3c8e8;gap:10px;min-width:0}
+#fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code-label{margin-left:auto;color:#777f9f;font:600 10px Roboto,Arial,sans-serif;letter-spacing:.08em}
 .editor-wrap{flex:1;min-height:0;overflow:hidden}
-.CodeMirror{height:100%;font:14px/1.75 ui-monospace,Consolas,monospace;background:#191b28;color:#d7d9ec}
+.CodeMirror{height:100%;font:13px/1.7 ui-monospace,Consolas,monospace;background:#191b28;color:#d7d9ec}
 .CodeMirror-gutters{background:#191b28;border-right:1px solid #292d40}
 .CodeMirror-linenumber{color:#646b8c;padding:0 10px 0 5px}
 .CodeMirror-selected{background:#343951!important}
-.CodeMirror-activeline-background{background:#292e47}
 .CodeMirror-scroll{padding-bottom:18px}
 .CodeMirror pre{padding-left:8px}
-@media(max-height:600px){.preview-card{flex-basis:36%}.panel-head{height:38px}.editor-head{height:38px}.CodeMirror{font-size:12px}}
+.CodeMirror-cursor{display:none!important}
+.code-placeholder{height:100%;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#717895;font-size:12px;line-height:1.7}
+@media(max-height:600px){body{gap:8px;padding:8px}.preview-card{flex-basis:48%}.panel-head,.code-head{height:38px}.CodeMirror{font-size:11px}}
 </style>
 </head>
 <body>
 <section class="preview-card">
-<header class="panel-head">
-<div class="traffic"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
-<span class="preview-title">Pratinjau</span><span class="status" id="runStatus">Berjalan</span>
-</header>
-<iframe id="previewFrame" title="Live preview" sandbox="allow-scripts"></iframe>
+  <header class="panel-head">
+    <div class="traffic"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+    <span class="preview-title" id="projectName">CodePreview</span>
+    <span class="status" id="runStatus">Menunggu folder</span>
+    <button class="action" id="chooseFolder">Pilih Folder</button>
+  </header>
+  <div id="emptyPreview" class="empty-preview">
+    <strong>Belum ada proyek</strong>
+    <span>Pilih folder website yang berisi index.html untuk mulai melihat hasilnya.</span>
+  </div>
+  <iframe id="previewFrame" title="Pratinjau website" sandbox="allow-scripts allow-forms allow-modals" hidden></iframe>
 </section>
-<section class="editor-card">
-<header class="editor-head" id="fileName">index.html</header>
-<div class="editor-wrap"><textarea id="code"></textarea></div>
+<section class="code-card">
+  <header class="code-head">
+    <span id="fileName">index.html</span>
+    <span class="code-label">SOURCE PREVIEW</span>
+  </header>
+  <div class="editor-wrap">
+    <textarea id="code"></textarea>
+    <div id="codePlaceholder" class="code-placeholder">Baris kode dari index.html akan ditampilkan di sini.</div>
+  </div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
 <script>
-const starter = "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Halaman Pertama</title>\n  <style>\n    * { box-sizing: border-box; }\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f1f5f9; font-family: Arial, sans-serif; }\n    .card { padding: 32px; border-radius: 18px; background: white; text-align: center; box-shadow: 0 12px 35px #17255422; }\n    h1 { color: #2563eb; }\n  </style>\n</head>\n<body>\n  <main class=\"card\">\n    <h1>Halo, dunia!</h1>\n    <p>Ini preview coding pertamaku.</p>\n  </main>\n</body>\n</html>";
 const editor = CodeMirror.fromTextArea(document.getElementById('code'), {
   mode:'htmlmixed', theme:'material-darker', lineNumbers:true,
-  styleActiveLine:true, lineWrapping:false, tabSize:2, indentUnit:2,
+  readOnly:true, lineWrapping:false, tabSize:2, indentUnit:2,
   viewportMargin:30
 });
-editor.setValue(starter);
+editor.getWrapperElement().style.display='none';
+
 const frame=document.getElementById('previewFrame');
-let timer;
-function runPreview(){
-  const doc=frame.contentDocument;
-  doc.open(); doc.write(editor.getValue()); doc.close();
-  document.getElementById('runStatus').textContent='Berjalan';
+const emptyPreview=document.getElementById('emptyPreview');
+const codePlaceholder=document.getElementById('codePlaceholder');
+const status=document.getElementById('runStatus');
+let autoScrollTimer=null;
+let autoScrollEnabled=true;
+
+function showError(message){
+  status.textContent='Tidak tersedia';
+  emptyPreview.hidden=false;
+  frame.hidden=true;
+  emptyPreview.innerHTML='<strong>Proyek tidak dapat dibuka</strong><span></span>';
+  emptyPreview.querySelector('span').textContent=message;
 }
-editor.on('change',()=>{
-  clearTimeout(timer);
-  document.getElementById('runStatus').textContent='Memperbarui';
-  timer=setTimeout(runPreview,450);
+
+function startAutoScroll(){
+  stopAutoScroll();
+  if(!autoScrollEnabled) return;
+  autoScrollTimer=setInterval(()=>{
+    const scroller=editor.getScrollerElement();
+    const max=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+    if(max<=0) return;
+    if(scroller.scrollTop>=max-1) scroller.scrollTop=0;
+    else scroller.scrollTop+=0.35;
+  },35);
+}
+
+function stopAutoScroll(){
+  if(autoScrollTimer!==null) clearInterval(autoScrollTimer);
+  autoScrollTimer=null;
+}
+
+function preparePreviewDocument(source){
+  const base='<base href="https://codepreview.local/project/">';
+  if(/<head[^>]*>/i.test(source)){
+    return source.replace(/<head([^>]*)>/i, '<head$1>'+base);
+  }
+  if(/<html[^>]*>/i.test(source)){
+    return source.replace(/<html([^>]*)>/i, '<html$1><head>'+base+'</head>');
+  }
+  return '<!doctype html><html><head>'+base+'</head><body>'+source+'</body></html>';
+}
+
+function onProjectOpened(project){
+  if(!project || !project.ok){
+    showError(project && project.error ? project.error : 'Folder proyek gagal dibaca.');
+    return;
+  }
+  document.getElementById('projectName').textContent=project.folder || 'Project';
+  document.getElementById('fileName').textContent=project.entry || 'index.html';
+  status.textContent='Berjalan';
+  emptyPreview.hidden=true;
+  frame.hidden=false;
+  codePlaceholder.hidden=true;
+  editor.getWrapperElement().style.display='block';
+  editor.setValue(project.html || '');
+  editor.setOption('mode','htmlmixed');
+  editor.refresh();
+  frame.srcdoc=preparePreviewDocument(project.html || '');
+  startAutoScroll();
+}
+
+window.CodePreview={onProjectOpened};
+
+document.getElementById('chooseFolder').addEventListener('click',()=>{
+  status.textContent='Memilih folder';
+  if(window.CodePreviewBridge && CodePreviewBridge.chooseFolder){
+    CodePreviewBridge.chooseFolder();
+  }else{
+    status.textContent='Bridge tidak tersedia';
+  }
 });
-runPreview();
+
+editor.getWrapperElement().addEventListener('touchstart',stopAutoScroll,{passive:true});
+editor.getWrapperElement().addEventListener('wheel',stopAutoScroll,{passive:true});
+editor.getWrapperElement().addEventListener('touchend',()=>{if(autoScrollEnabled) setTimeout(startAutoScroll,1800)},{passive:true});
+editor.getWrapperElement().addEventListener('mouseleave',()=>{if(autoScrollEnabled) startAutoScroll()});
 </script>
 </body>
 </html>
