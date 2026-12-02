@@ -34,7 +34,6 @@ body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 .scene{position:relative;width:100%;aspect-ratio:1672/941;overflow:hidden;background:#151827}
 #previewFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;transform:none}
-body[data-preview-mode="mobile"] #previewFrame{inset:auto;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--mobile-preview-scale,1));transform-origin:center center}
 body[data-preview-mode="mobile"] .preview-window{flex:1 1 0;min-height:0}
 body[data-preview-mode="mobile"] .scene{flex:1 1 0;min-height:0;aspect-ratio:auto}
 body[data-preview-mode="mobile"] .code-window{flex:0 0 25%;min-height:120px}
@@ -126,40 +125,22 @@ const modeMenu=document.getElementById('modeMenu');
 const modeOptions=[...document.querySelectorAll('.mode-option')];
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let previewMode='desktop';
-const VIEWPORTS={desktop:{width:1024,height:576},mobile:{width:390,height:844}};
+const PREVIEW_MODES=['desktop','mobile'];
 
 function updatePreviewScale(){
-  const availableWidth=scene.clientWidth;
-  const availableHeight=scene.clientHeight;
-  if(!availableWidth||!availableHeight)return;
-
-  if(previewMode==='desktop'){
-    // Restore the original pre-mode behavior: iframe fills the 16:9 scene.
-    frame.style.position='absolute';
-    frame.style.inset='0';
-    frame.style.width='100%';
-    frame.style.height='100%';
-    frame.style.left='0';
-    frame.style.top='0';
-    frame.style.transform='none';
-    frame.style.removeProperty('--mobile-preview-scale');
-    return;
-  }
-
-  // Mobile keeps a real 390x844 CSS viewport and is centered in both axes.
-  const viewport=VIEWPORTS.mobile;
-  const scale=Math.min(availableWidth/viewport.width,availableHeight/viewport.height);
+  // In both modes the document fills the preview scene. The scene itself
+  // determines the viewport dimensions, so Mobile has no letterboxed sides.
   frame.style.position='absolute';
-  frame.style.inset='auto';
-  frame.style.width=viewport.width+'px';
-  frame.style.height=viewport.height+'px';
-  frame.style.left='50%';
-  frame.style.top='50%';
-  frame.style.setProperty('--mobile-preview-scale',String(scale));
-  frame.style.transform='translate(-50%,-50%) scale('+scale+')';
+  frame.style.inset='0';
+  frame.style.width='100%';
+  frame.style.height='100%';
+  frame.style.left='0';
+  frame.style.top='0';
+  frame.style.transform='none';
+  frame.style.removeProperty('--mobile-preview-scale');
 }
 function setPreviewMode(mode){
-  if(!VIEWPORTS[mode])return;
+  if(!PREVIEW_MODES.includes(mode))return;
   previewMode=mode;
   document.body.dataset.previewMode=mode;
   modeOptions.forEach(option=>option.setAttribute('aria-checked',String(option.dataset.mode===mode)));
