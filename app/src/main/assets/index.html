@@ -125,13 +125,25 @@ const modeMenu=document.getElementById('modeMenu');
 const modeOptions=[...document.querySelectorAll('.mode-option')];
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let previewMode='desktop';
-const VIEWPORTS={desktop:{width:1366,height:768},mobile:{width:390,height:844}};
+const VIEWPORTS={desktop:{width:1024,height:576}};
 
 function updatePreviewScale(){
-  const viewport=VIEWPORTS[previewMode];
   const availableWidth=scene.clientWidth;
   const availableHeight=scene.clientHeight;
   if(!availableWidth||!availableHeight)return;
+
+  if(previewMode==='mobile'){
+    // Mobile preview uses the complete preview panel as its viewport.
+    frame.style.width=availableWidth+'px';
+    frame.style.height=availableHeight+'px';
+    frame.style.left='0';
+    frame.style.top='0';
+    frame.style.transform='none';
+    return;
+  }
+
+  // A 1024px desktop viewport makes page elements more legible on a phone screen.
+  const viewport=VIEWPORTS.desktop;
   const scale=Math.min(availableWidth/viewport.width,availableHeight/viewport.height);
   frame.style.width=viewport.width+'px';
   frame.style.height=viewport.height+'px';
