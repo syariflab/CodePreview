@@ -125,31 +125,24 @@ const modeMenu=document.getElementById('modeMenu');
 const modeOptions=[...document.querySelectorAll('.mode-option')];
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let previewMode='desktop';
-const VIEWPORTS={desktop:{width:1024,height:576}};
+const VIEWPORTS={desktop:{width:1024,height:576},mobile:{width:390,height:844}};
 
 function updatePreviewScale(){
   const availableWidth=scene.clientWidth;
-  const availableHeight=scene.clientHeight;
-  if(!availableWidth||!availableHeight)return;
+  if(!availableWidth)return;
 
-  if(previewMode==='mobile'){
-    // Mobile preview uses the complete preview panel as its viewport.
-    frame.style.width=availableWidth+'px';
-    frame.style.height=availableHeight+'px';
-    frame.style.left='0';
-    frame.style.top='0';
-    frame.style.transform='none';
-    return;
-  }
+  // Both modes fill the full width of the app preview.
+  // The iframe keeps its own CSS viewport so responsive layouts still work.
+  const viewport=VIEWPORTS[previewMode];
+  const scale=availableWidth/viewport.width;
 
-  // A 1024px desktop viewport makes page elements more legible on a phone screen.
-  const viewport=VIEWPORTS.desktop;
-  const scale=Math.min(availableWidth/viewport.width,availableHeight/viewport.height);
   frame.style.width=viewport.width+'px';
   frame.style.height=viewport.height+'px';
   frame.style.left='50%';
-  frame.style.top='50%';
-  frame.style.transform='translate(-50%,-50%) scale('+scale+')';
+  frame.style.top=previewMode==='mobile'?'0':'50%';
+  frame.style.transform=previewMode==='mobile'
+    ?'translateX(-50%) scale('+scale+')'
+    :'translate(-50%,-50%) scale('+scale+')';
 }
 function setPreviewMode(mode){
   if(!VIEWPORTS[mode])return;
