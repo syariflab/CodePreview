@@ -33,7 +33,8 @@ body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe
 .running:before{content:"";width:6px;height:6px;border-radius:50%;background:#9ece6a;animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 .scene{position:relative;width:100%;aspect-ratio:1672/941;overflow:hidden;background:#151827}
-#previewFrame{position:absolute;left:50%;top:50%;width:1366px;height:768px;border:0;background:transparent;transform:translate(-50%,-50%) scale(.2);transform-origin:center center}
+#previewFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;transform:none}
+body[data-preview-mode="mobile"] #previewFrame{inset:auto;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--mobile-preview-scale,1));transform-origin:center center}
 body[data-preview-mode="mobile"] .preview-window{flex:1 1 0;min-height:0}
 body[data-preview-mode="mobile"] .scene{flex:1 1 0;min-height:0;aspect-ratio:auto}
 body[data-preview-mode="mobile"] .code-window{flex:0 0 25%;min-height:120px}
@@ -129,20 +130,33 @@ const VIEWPORTS={desktop:{width:1024,height:576},mobile:{width:390,height:844}};
 
 function updatePreviewScale(){
   const availableWidth=scene.clientWidth;
-  if(!availableWidth)return;
+  const availableHeight=scene.clientHeight;
+  if(!availableWidth||!availableHeight)return;
 
-  // Both modes fill the full width of the app preview.
-  // The iframe keeps its own CSS viewport so responsive layouts still work.
-  const viewport=VIEWPORTS[previewMode];
-  const scale=availableWidth/viewport.width;
+  if(previewMode==='desktop'){
+    // Restore the original pre-mode behavior: iframe fills the 16:9 scene.
+    frame.style.position='absolute';
+    frame.style.inset='0';
+    frame.style.width='100%';
+    frame.style.height='100%';
+    frame.style.left='0';
+    frame.style.top='0';
+    frame.style.transform='none';
+    frame.style.removeProperty('--mobile-preview-scale');
+    return;
+  }
 
+  // Mobile keeps a real 390x844 CSS viewport and is centered in both axes.
+  const viewport=VIEWPORTS.mobile;
+  const scale=Math.min(availableWidth/viewport.width,availableHeight/viewport.height);
+  frame.style.position='absolute';
+  frame.style.inset='auto';
   frame.style.width=viewport.width+'px';
   frame.style.height=viewport.height+'px';
   frame.style.left='50%';
-  frame.style.top=previewMode==='mobile'?'0':'50%';
-  frame.style.transform=previewMode==='mobile'
-    ?'translateX(-50%) scale('+scale+')'
-    :'translate(-50%,-50%) scale('+scale+')';
+  frame.style.top='50%';
+  frame.style.setProperty('--mobile-preview-scale',String(scale));
+  frame.style.transform='translate(-50%,-50%) scale('+scale+')';
 }
 function setPreviewMode(mode){
   if(!VIEWPORTS[mode])return;
