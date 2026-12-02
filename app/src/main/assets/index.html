@@ -55,7 +55,6 @@ body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe
 .cm-builtin,.cm-keyword{color:#7aa2f7!important}
 .cm-bracket,.cm-meta{color:#89ddff!important}
 .cm-variable,.cm-variable-2{color:#c0caf5!important}
-.code-badge{position:absolute;right:10px;bottom:10px;z-index:5;pointer-events:none;padding:4px 10px;border:1px solid #2a2e45;border-radius:12px;background:rgba(22,22,30,.9);color:#9aa5ce;font:500 11px Inter,Arial,sans-serif}
 .progress-track{height:3px;flex:0 0 3px;background:#2a2e45}
 .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#7aa2f7,#bb9af7);will-change:width}
 @media(prefers-reduced-motion:reduce){.running:before{animation:none;opacity:1}*,*::before,*::after{scroll-behavior:auto!important}}
@@ -77,8 +76,7 @@ body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe
   <div class="tab-bar"><div class="file-tab" id="fileName">nobita-depan-rumah.html</div></div>
   <div class="code-area" id="codeArea">
     <textarea id="code"></textarea>
-    <div class="code-badge" id="scrollBadge">Ketuk untuk jeda</div>
-  </div>
+    </div>
   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -94,7 +92,6 @@ const editor=CodeMirror.fromTextArea(document.getElementById('code'),{
 const frame=document.getElementById('previewFrame');
 const emptyScene=document.getElementById('emptyScene');
 const runStatus=document.getElementById('runStatus');
-const badge=document.getElementById('scrollBadge');
 const progress=document.getElementById('progressFill');
 const codeArea=document.getElementById('codeArea');
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -151,10 +148,9 @@ function startScroll(){
 }
 function pauseScroll(){
   paused=true;cancelAnimationFrame(rafId);rafId=0;lastTime=0;
-  badge.textContent='Ketuk untuk lanjut';
 }
 function resumeScroll(){
-  paused=false;badge.textContent='Ketuk untuk jeda';
+  paused=false;
   startScroll();
 }
 function preparePreviewDocument(source){
@@ -183,8 +179,8 @@ function onProjectOpened(project){
   activeLine=-1;updateProgress();
   frame.srcdoc=preparePreviewDocument(project.html||'');
   phase='initial-wait';phaseStarted=performance.now();
-  if(reducedMotion.matches){paused=true;badge.textContent='Ketuk untuk lanjut'}
-  else{paused=false;badge.textContent='Ketuk untuk jeda';startScroll()}
+  if(reducedMotion.matches){paused=true}
+  else{paused=false;startScroll()}
 }
 window.CodePreview={onProjectOpened};
 document.getElementById('previewBar').addEventListener('click',()=>{
